@@ -223,3 +223,41 @@ key/id
 value/first
 value/last
 ```
+
+# Code Impl.
+The term 'schema' is overloaded.  Presto schema is a database schema and will contain a collection of tables.
+There is also 'schema' as applied to the data itself.  i.e. what is the definition of the data you are storing.
+
+In the connector we need to know 2 things:
+1. what are the available presto schemas, and tables within those schemas
+2. what are the fields for those tables (what does the data look like)
+
+This info may come from different places (for example list of schemas + tables may come from local disk, data schema stored elsewhere).  There are 2 APIs for this. SchemaSupplier, and SchemaRegistry.
+
+## SchemaSupplier
+* listSchemas should return available presto schemas
+* listTables should return tables available within the given schema
+
+```
+public interface SchemaSupplier
+{
+    List<String> listSchemas();
+
+    List<PravegaTableHandle> listTables(String schema);
+}
+```
+
+## SchemaRegistry
+* getSchema return schema (field definitions) needed for the given table name.
+* getTable should return the full table definition.  (PravegaStreamDescription is basically simple table metadata  + schema)
+
+```
+public interface SchemaRegistry
+{
+    List<PravegaStreamFieldGroup> getSchema(SchemaTableName schemaTableName);
+
+    PravegaStreamDescription getTable(SchemaTableName schemaTableName);
+}
+```
+
+
