@@ -11,7 +11,7 @@ We use the convention pravega scope.stream = presto schema.table
 * LSR - schema registry-like functionality managed with json files on local disk
 
 # Schema Registry (SR)
-We currently support Pravega Schema Registry (PSR), Confluent Schema Registry (CSR), and local disk (on coordinator) (LSR)
+We currently support Pravega Schema Registry (PSR), and local disk (on coordinator) (LSR)
 
 They can be configured via the property file
 etc/catalog/pravega.properties
@@ -70,13 +70,6 @@ Serializer<CarSensors> serializer =
 
 **Back to group properties**: if using this option (PSR managed) you *must* include the key "inline" in your group properties.
 This is a temporary measure - please see: https://github.com/pravega/presto-connector/issues/20
-
-
-# Confluent Schema Registry (CSR)
-Configure endpoint with property pravega.confluent-schema-registry, e.g. `pravega.confluent-schema-registry=http://localhost:8081`
-
-Note: avro only
-Note: latest version of a schema will be used
 
 
 # Local Schema Registry (LSR)
