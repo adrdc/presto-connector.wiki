@@ -26,13 +26,13 @@ set property pravega.schema-registry, for e.g.:
 
 A couple things are required in order to use PSR
 
-1. You must have a group with the name format {schema}.{table}, for example sensors.car
-2. You must then add your schema added to the group
-(Note: currently we support only a single schema per stream)
+* You must have a group with the name format {schema}.{table}, for example sensors.car
+* You must then add your schema added to the group (Note: currently we support only a single schema per stream)
 
 ## Group 
-Group has format, some compability options, and finally optional properties.
+Group has format, some compatibility options, and finally optional properties.
 * More on the properties later (i.e. what does inline mean?)
+These are specified when creating a group:
 ```
 registryClient.addGroup(
         "sensors.car",
