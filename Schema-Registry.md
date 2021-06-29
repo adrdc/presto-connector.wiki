@@ -16,7 +16,7 @@ We currently support Pravega Schema Registry (PSR), and local disk (on coordinat
 They can be configured via the property file
 etc/catalog/pravega.properties
 
-Local SR will always be enabled (if $PRESTO_HOME/etc/pravega exists); PSR + CSR are optional
+Local SR will always be enabled (if $PRESTO_HOME/etc/pravega exists); PSR is optional.
 
 # Pravega Schema Registry (PSR)
 https://github.com/pravega/schema-registry
@@ -84,7 +84,7 @@ File name format:
 `{schema}.{table}.json`
 
 There are a couple of required fields. schemaName, tableName, objectName.  tableName and objectName usually will be equal.
-The "event" field is where you can specficy an actual schema.  
+The "event" field is where you can specify an actual schema.  
 
 
 There are 2 options here:
@@ -185,9 +185,9 @@ The next option available in Local SR is to setup querying Pravega KeyValue Tabl
 https://pravega.io/docs/v0.9.0/javadoc/clients/index.html?io/pravega/client/tables/KeyValueTable.html
 
 It is different from a stream scheama in a couple of ways.
-(1) objectType must be KV_TABLE
-(2) objectArgs will be a list of key families to include
-(3) there will be 2 schemas - 1 for the key, 1 for the value
+* objectType must be KV_TABLE
+* objectArgs will be a list of key families to include
+* there will be 2 schemas - 1 for the key, 1 for the value
 
 ```
 {
