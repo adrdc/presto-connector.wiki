@@ -1,38 +1,32 @@
 
-The following assumes some familiarity with pravega
-https://pravega.io
+The following assumes some familiarity with pravega https://pravega.io
 
-We use the convention pravega scope.stream = presto schema.table
-(pravega scope maps to a presto schema, pravega scope.stream maps to presto schema.table)
+# Overview
+A schema must be defined in order for you to query from a pravega stream.  This schema is used by the connector to tell presto what the table definition is, and also helps the connector deserialize pravega event data in the stream.
 
-# Terms
-* SR - generic schema registry
-* PSR - Pravega schema registry.  This is a separate component from pravega streaming storage
-* LSR - schema registry-like functionality managed with json files on local disk
+We use the convention pravega scope.stream = presto schema.table (pravega scope maps to a presto schema, pravega scope.stream maps to presto schema.table)
 
-# Schema Registry (SR)
-We currently support Pravega Schema Registry (PSR), and local disk (on coordinator) (LSR)
+To manage this, the connector has the abstract idea of a "Schema Registry" (SR) - some store where we can retrieve schemas that are associated with a given pravega stream.
 
-They can be configured via the property file
-etc/catalog/pravega.properties
 
-Local SR will always be enabled (if $PRESTO_HOME/etc/pravega exists); PSR is optional.
-
-# Pravega Schema Registry (PSR)
+# Options for Schema Management
+## Pravega Schema Registry (PSR)
 https://github.com/pravega/schema-registry
 
-set property pravega.schema-registry, for e.g.:
-`pravega.schema-registry=http://localhost:9092`
+To enable, set the ```pravega.schema-registry``` configuration value in ```$PRESTO_HOME/etc/catalog/pravega.properties``` to your pravega schema-registry deployment, for e.g.:
+```
+pravega.schema-registry=http://localhost:9092
+```
 
-A couple things are required in order to use PSR
+A couple things are required in order for the connector to work with PSR to find schemas for your streams
 
-* You must have a group with the name format {schema}.{table}, for example sensors.car
+* You must have a group in PSR with the name format {schema}.{table}, for example sensors.car
 * You must then add your schema added to the group (Note: currently we support only a single schema per stream)
 
-## Group 
-Group has format, some compatibility options, and finally optional properties.
+### Group 
+Group has format, some compatibility options, and finally optional properties.  These are specified when creating a group:
 * More on the properties later (i.e. what does inline mean?)
-These are specified when creating a group:
+
 ```
 registryClient.addGroup(
         "sensors.car",
@@ -44,19 +38,19 @@ registryClient.addGroup(
 ```
 
 
-## Schema
+### Schema
 schema must be added.  There are a couple of choices here.  Which option you choose will depend on how you are using pravega and PSR.
 https://github.com/pravega/schema-registry/wiki/Sample-Usage:-Pravega-Application
 
 When writing events to pravega you must provide a serializer.  PSR also provides serializers that will take care of serialize/deserialize and register schemas.
 
-### DIY
+#### DIY
 With this option you must add a schema explicitly
 ```
 registryClient.addSchema("sensors.car", AvroSchema.of(CarSensors.class).getSchemaInfo());
 ```
 
-### PSR managed
+#### PSR managed
 With this option you can create a PSR serializer in which case it will add the schema to the group for you
 ```
 SerializerConfig serializerConfig = SerializerConfig.builder()
@@ -72,13 +66,13 @@ Serializer<CarSensors> serializer =
 This is a temporary measure - please see: https://github.com/pravega/presto-connector/issues/20
 
 
-# Local Schema Registry (LSR)
+## Local Schema Registry (LSR)
+You can manage schemas using static json files on local disk which contain stream, key/value table, and schema info.
 
-You can manage schemas using json files which contain stream, key/value table, and schema info
+This directory defaults to ```$PRESTO_HOME/etc/pravega/```, but can be configured with property ```pravega.table-description-dir```
 
-This directory defaults to $PRESTO_HOME/etc/pravega/, but can be configured with property pravega.table-description-dir
-
-Note: Schema in Local SR will override similarly named schemas in other registries
+* Note: Schema in Local SR will override similarly named schemas in other registries
+* Note: These schema config files are only necessary on the presto coordinator
 
 File name format:
 `{schema}.{table}.json`
@@ -151,15 +145,15 @@ Where employee.avsc is a standard avro schema defined in json:
 }
 ```
 
-## Local SR options
+### Local SR options
 Using Local SR provides a couple of extra options.
 
-### Multi Source Streams
+#### Multi Source Streams
 It may be the case that different streams are related to each other and share the same schema.  These streams can be presented and queried as if they are a single table.
 
 There are 2 options for defining component streams (multiexample.server.json)
 
-#### Regular expressions
+##### Regular expressions
 objectName can contain a regular expression.  We will look for stream names within the pravega scope (schemaName) that match the regex.
 ```
 {
@@ -169,7 +163,7 @@ objectName can contain a regular expression.  We will look for stream names with
 }
 ```
 
-#### Explicitly listed
+##### Explicitly listed
 Specify exactly which streams you would like by including a list to "objectArgs"
 ```
 {
@@ -180,7 +174,7 @@ Specify exactly which streams you would like by including a list to "objectArgs"
 }
 ```
 
-### Key Value Tables
+#### Key Value Tables
 The next option available in Local SR is to setup querying Pravega KeyValue Tables
 https://pravega.io/docs/v0.9.0/javadoc/clients/index.html?io/pravega/client/tables/KeyValueTable.html
 
@@ -222,8 +216,8 @@ The term 'schema' is overloaded.  Presto schema is a database schema and will co
 There is also 'schema' as applied to the data itself.  i.e. what is the definition of the data you are storing.
 
 In the connector we need to know 2 things:
-1. what are the available presto schemas, and tables within those schemas
-2. what are the fields for those tables (what does the data look like)
+* what are the available presto schemas, and tables within those schemas
+* what are the fields for those tables (what does the data look like)
 
 This info may come from different places (for example list of schemas + tables may come from local disk, data schema stored elsewhere).  There are 2 APIs for this. SchemaSupplier, and SchemaRegistry.
 
